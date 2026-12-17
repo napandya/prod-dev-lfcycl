@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USCC AI Use Case Architecture Review v4</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lexend@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lexend@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lexend@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
+<style>
+:root{
+  --s:1;
+  --navy:#0c1433; --navy2:#141d45; --navy3:#1b2757; --ink:#0c1433; --muted:#5b647a; --line:#dfe3ec;
+  --blue:#2457e6; --blue-l:#8fb0ff; --blue-p:#eef3ff;
+  --orch:#b33a00; --obs:#17474b; --opt:#3a923f; --econ:#2457e6; --exp:#8e2fa8;
+  --red:#b3261e; --amber:#f5b429; --green:#2e7d46; --amber-p:#fdf3d6; --amber-t:#8a5a00;
+  --head:"Lexend","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e6e9f0;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+.deck{display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px 0}
+.frame{width:calc(1280px*var(--s));height:calc(720px*var(--s));box-shadow:0 4px 24px rgba(12,20,51,.16);border-radius:6px;overflow:hidden}
+.slide{width:1280px;height:720px;transform:scale(var(--s));transform-origin:top left;position:relative;overflow:hidden;background:#fff;padding:44px 64px 0}
+.slide.dark{background:var(--navy);color:#fff}
+h1,h2,h3,.hd{font-family:var(--head);font-weight:500;letter-spacing:-.01em}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dark .kicker{color:var(--blue-l)}
+h2.title{font-size:31px;line-height:1.18;margin-top:10px}
+.sub{font-size:13.5px;color:var(--muted);margin-top:8px}
+.dark .sub{color:#aeb9da}
+.foot{position:absolute;left:64px;right:64px;bottom:14px;display:flex;align-items:center;justify-content:space-between;font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
+.dark .foot{color:#aeb9da}
+.logo{height:20px;width:34.600px;color:#255be3;display:block}
+.dark .logo{color:#fff}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;padding:0 6px;border-radius:4px;color:#fff;font-size:11px;font-weight:700}
+.pill-amber{display:inline-block;background:var(--amber);color:#3b2a00;font-size:9.5px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:4px;text-transform:uppercase}
+
+/* 1 title */
+.s1 .top{display:flex;justify-content:space-between;align-items:flex-start;margin-top:4px}
+.s1 .logo{height:58px;width:100.400px}
+.s1 .meta{display:flex;font-size:11.5px;font-weight:600;margin-top:20px}
+.s1 .meta span{padding:0 18px;border-left:1px solid #3a4676}
+.s1 .meta span:first-child{border:0}
+.s1 .meta span:last-child{padding-right:0}
+.s1 .main{position:absolute;left:64px;top:262px;width:760px}
+.s1 h1{font-size:56px;line-height:1.06;margin-top:14px}
+.s1 .lede{font-size:17px;color:#d5dcf2;margin-top:22px}
+.chips{display:flex;gap:8px;margin-top:26px}
+.chip{border:1px solid #33407a;border-radius:20px;padding:7px 12px;font-size:11.5px;white-space:nowrap}
+.chip b{color:var(--blue-l);font-weight:600;margin-right:6px}
+.s1 .chart{position:absolute;right:64px;top:300px;width:400px}
+.s1 .bars{display:flex;align-items:flex-end;gap:14px;height:300px;border-bottom:1px solid #56618f;padding:0 10px}
+.s1 .bar{flex:1;background:linear-gradient(#2a5cf0,#1f3fb0);border-top:8px solid #3f73ff;border-radius:3px 3px 0 0}
+.s1 .nums{display:flex;gap:14px;padding:10px 10px 0;font-size:11px;color:#c7d0ee;font-weight:600}
+.s1 .nums div{flex:1;text-align:center}
+.s1 .nums small{display:block;font-size:9px;font-weight:500;color:#8f9cc8;margin-top:3px}
+.s1 .cap{text-align:center;font-size:10px;letter-spacing:.12em;color:var(--blue-l);font-weight:600;margin-top:16px}
+
+/* 2 objective */
+.s2 .cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:22px;height:440px}
+.card{border:1px solid var(--line);border-radius:10px;padding:22px 20px;position:relative;background:#fff}
+.card.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ico{width:38px;height:38px;border-radius:50%;background:var(--blue-p);display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.navy .ico{background:#232f66;color:#fff}
+.card .lab{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--blue);margin-top:18px}
+.navy .lab{color:var(--blue-l)}
+.card h3{font-size:20px;margin-top:10px;line-height:1.25}
+.card p{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:12px}
+.navy p{color:#d5dcf2}
+.card .bottom{position:absolute;left:20px;right:20px;bottom:20px}
+.seg{display:flex;gap:4px;margin-top:8px}
+.seg div{height:30px;border-radius:3px;font-size:10.5px;font-weight:700;display:flex;align-items:center;padding-left:8px}
+.seg .a{background:var(--blue);color:#fff;flex:1.5}
+.seg .b{background:#f9d3d3;color:#b3261e;flex:1}
+.tiny{font-size:9.5px;color:var(--muted);margin-top:7px}
+.tinylab{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.layers div{background:#232f66;border-radius:3px;padding:8px 10px;font-size:11.5px;font-weight:600;margin-top:6px;display:flex;justify-content:space-between}
+.layers div:first-child{background:var(--blue)}
+.layers span{font-weight:400;font-size:10.5px}
+.big40{font-family:var(--head);font-size:46px;color:var(--blue);line-height:1;border-top:1px solid var(--line);padding-top:16px}
+.goal{margin-top:16px;background:var(--navy);color:#fff;border-radius:8px;padding:15px 24px;display:flex;align-items:center;gap:22px;font-size:15.5px}
+.goal b{font-size:10px;letter-spacing:.12em;color:var(--blue-l)}
+
+/* 3 framework */
+.s3 .grid{display:grid;grid-template-columns:600px 124px 1fr;gap:14px;margin-top:16px}
+.colhd{background:var(--navy);color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;text-align:center;padding:7px 10px;border-radius:4px;margin-bottom:12px}
+.cap-card{border:1px solid var(--line);border-left:5px solid;border-radius:8px;display:grid;grid-template-columns:262px 1fr;gap:16px;padding:13px 16px 13px 14px;margin-bottom:12px}
+.cap-card .nm{display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.cap-card h3{font-size:19px}
+.pts{font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-left:auto}
+.cap-card .q{font-size:12.5px;font-weight:600;line-height:1.4;margin:8px 0 0 36px}
+.mp{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--amber-t);background:var(--amber-p);border:1px solid #f1d58a;border-radius:3px;padding:2px 6px;display:inline-block}
+.cap-card .d{font-size:11.5px;line-height:1.4;color:var(--muted);margin:6px 0 8px}
+.item{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;margin-top:5px}
+.arrow{position:relative;margin-top:38px}
+.arrow svg{width:100%;height:100%;display:block}
+.arrow span{position:absolute;left:50%;top:50%;transform:translate(-62%,-50%) rotate(-90deg);white-space:nowrap;font-family:var(--head);font-size:14px;font-weight:500;text-align:center;line-height:1.3}
+.out{border:1.5px solid;border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.out .tag{display:inline-block;color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;padding:5px 14px;border-radius:4px}
+.out .ns{float:right;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-top:6px}
+.out h3{font-size:17px;line-height:1.25;margin:10px 0 8px}
+.out ul{list-style:none;margin-top:8px}
+.out li{font-size:12.5px;font-weight:600;padding:2px 0 2px 14px;position:relative}
+.out li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+.out small{display:block;font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.4}
+.bd{border:1px solid var(--line);background:#f6f7fa;border-radius:8px;padding:13px 18px;display:flex;align-items:center;gap:18px}
+.bd b{font-size:9.5px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.bd span{font-family:var(--head);font-size:15px;font-weight:500;line-height:1.25}
+
+/* 4 scoring */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:16px}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px 16px;position:relative;height:74px}
+.step:not(:last-child):after{content:"›";position:absolute;right:-19px;top:22px;color:var(--blue);font-size:22px}
+.step.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.step .h{display:flex;align-items:center;gap:9px;font-family:var(--head);font-size:15.5px;font-weight:500}
+.step .num{width:21px;height:21px;font-size:11px;background:var(--blue)}
+.step.on .num{background:#fff;color:var(--navy)}
+.step p{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+.step.on p{color:#d5dcf2}
+.panels{display:grid;grid-template-columns:1fr 1.05fr 1.15fr;gap:18px;margin-top:16px;height:372px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px 18px;position:relative}
+.panel .ph{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:var(--blue)}
+.stairs{display:flex;align-items:flex-end;gap:5px;height:300px;margin-top:14px}
+.stairs div{flex:1;border-radius:3px 3px 0 0;padding:8px 8px 0;font-size:10.5px;font-weight:600;line-height:1.25;color:#fff}
+.stairs b{display:block;font-family:var(--head);font-size:24px;font-weight:500;line-height:1.1}
+.stack{margin-top:12px}
+.stack .r{display:flex;align-items:center;gap:14px;margin-bottom:5px;font-size:12.5px;font-weight:600}
+.stack .blk{width:64px;border-radius:3px;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:15px}
+.stack .r small{font-weight:400;color:var(--muted);font-size:11px;margin-left:4px}
+.sumbox{position:absolute;left:18px;right:18px;bottom:16px;background:var(--blue-p);border-radius:6px;padding:12px 16px}
+.sumbox .f{font-family:var(--head);font-size:19px;font-weight:500}
+.sumbox .f small{font-size:12px;color:var(--muted);font-family:var(--body);margin-left:6px}
+.sumbox p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.sumbox p b{color:var(--ink)}
+.band{display:flex;height:40px;border-radius:4px;overflow:hidden;margin-top:14px;gap:2px}
+.band div{color:#fff;font-size:11px;font-weight:700;padding:5px 8px;line-height:1.25;white-space:nowrap}
+.band small{display:block;font-weight:500;font-size:10px}
+.axis{position:relative;height:16px;font-size:9.5px;color:var(--muted);margin-top:4px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.legend{margin-top:10px;font-size:12px}
+.legend div{display:flex;align-items:center;gap:8px;margin-top:6px}
+.legend i{width:9px;height:9px;border-radius:2px;flex:none}
+.legend b{width:50px}
+.legend span{color:var(--muted)}
+.mustbox{position:absolute;left:18px;right:18px;bottom:16px;background:var(--amber-p);border:1px solid #f1d58a;border-radius:6px;padding:11px 14px}
+.mustbox .ph{color:var(--amber-t)}
+.rule{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11.5px;font-weight:600}
+.rule .c{background:#fff;border:1px solid #e3cf95;border-radius:14px;padding:5px 11px;width:140px}
+.rule .res{border-radius:14px;padding:5px 12px;color:#fff;font-weight:700}
+.note{margin-top:14px;background:var(--blue-p);border-left:4px solid var(--blue);border-radius:4px;padding:11px 16px;font-size:12.5px;color:#2b3350}
+
+
+.flow{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:30px;margin-top:14px;height:438px}
+.flow .panel{padding:16px 18px}
+.flow .panel:not(:last-child):after{content:"›";position:absolute;right:-21px;top:200px;color:var(--blue);font-size:24px}
+.sh{display:flex;gap:11px;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.sh .num{background:var(--blue);margin-top:1px}
+.sh b{font-family:var(--head);font-size:16.5px;font-weight:500;display:block}
+.sh span{font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+.pth{display:flex;justify-content:space-between;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.pr{display:grid;grid-template-columns:38px 1fr auto 30px;align-items:center;gap:9px;height:29px;border-top:1px solid #eef0f5;font-size:12px;font-weight:600}
+.pr small{font-size:10px;font-weight:500;color:var(--muted)}
+.pr b{font-family:var(--head);font-size:15px;font-weight:500;text-align:center;background:var(--blue-p);border-radius:4px;line-height:22px}
+.mini{display:flex;gap:5px;margin-top:6px}
+.mc{flex:1;text-align:center}
+.mb{height:70px;display:flex;align-items:flex-end}
+.mb i{width:100%;border-radius:3px 3px 0 0;font:500 12px/14px var(--head);font-style:normal}
+.mc span{display:block;font-size:9.5px;font-weight:600;line-height:1.2;margin-top:4px}
+.sum{display:flex;align-items:baseline;gap:9px;background:var(--blue-p);border-radius:6px;padding:10px 14px}
+.sum span{font-size:13px;font-weight:600;color:#2b3350}
+.sum b{font-family:var(--head);font-size:34px;font-weight:500;line-height:1;margin-left:auto}
+.sum small{font-size:12px;color:var(--muted)}
+.cells{display:flex;gap:2px;margin-top:22px}
+.cells i{flex:1;height:22px;border-radius:2px;position:relative}
+.cells .r{background:var(--red)}.cells .a{background:var(--amber)}.cells .g{background:var(--green)}
+.cells .on{outline:2.5px solid var(--ink);outline-offset:1px;z-index:1}
+.cells em{position:absolute;left:50%;top:-19px;transform:translateX(-50%);font:600 12px var(--head);font-style:normal;color:var(--ink)}
+.btab{margin-top:16px}
+.btab div{display:grid;grid-template-columns:10px 52px 62px 1fr;gap:8px;align-items:center;font-size:12px;padding:6px 8px;border-radius:5px}
+.btab i{width:10px;height:10px;border-radius:2px}
+.btab em{font-style:normal;font-weight:600}
+.btab span{color:var(--muted)}
+.btab .hl,.lrule.hl{background:var(--amber-p);outline:1px solid #f1d58a}
+.stepres{position:absolute;left:18px;right:18px;bottom:16px;border-top:1px solid var(--line);padding-top:11px;font-size:12.5px}
+.lrule{display:grid;grid-template-columns:1fr 14px 100px;align-items:center;gap:6px;font-size:12px;white-space:nowrap;padding:7px 8px;border-radius:5px;margin-bottom:4px}
+.lrule em{font-style:normal;font-weight:700;font-size:11.5px;text-align:center;border-radius:14px;padding:5px 8px}
+.why{font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:10px}
+.why b{color:var(--ink)}
+.final{position:absolute;left:18px;right:18px;bottom:16px;background:var(--navy);color:#fff;border-radius:8px;padding:12px 14px}
+.final small{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--blue-l)}
+.final div{display:flex;align-items:center;gap:10px;margin-top:7px}
+.final b{font-family:var(--head);font-size:15px;font-weight:500}
+.final p{font-size:11px;line-height:1.4;color:#d5dcf2;margin-top:7px}
+
+/* 5 worked example */
+.s5 .g{display:grid;grid-template-columns:400px 1fr;grid-template-rows:252px 1fr;gap:16px;margin-top:14px;height:508px}
+.s5 .panel{padding:14px 18px}
+.gauge{display:block;width:290px;margin:4px auto 6px}
+.ratebox{background:#f6f7fa;border:1px solid var(--line);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:12px}
+.ratepill{border-radius:14px;padding:5px 12px;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#fff;flex:none}
+.ratebox b{font-size:12.5px;display:block}
+.ratebox span{font-size:10.5px;color:var(--muted)}
+.scen{position:absolute;right:16px;top:11px;display:flex;gap:6px}
+.scen button{font:600 10.5px var(--body);border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:14px;padding:5px 11px;cursor:pointer}
+.scen button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chartrow{display:flex;gap:10px;margin-top:10px;padding:0 6px}
+.grp{display:flex;flex-direction:column}
+.grp .bs{display:flex;gap:10px;flex:1}
+.grp .gl{border-top:2px solid;margin-top:6px;padding-top:5px;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.1em}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none}
+.col .v{font-family:var(--head);font-size:15px;height:20px}
+.col .slot{width:100%;height:116px;border:1px solid #f1d58a;background:#fffaf0;border-radius:3px;display:flex;align-items:flex-end;overflow:hidden}
+.col .fill{width:100%;transition:height .25s,background .25s}
+.col .pl{margin-top:5px;font-size:10px;font-weight:700;background:var(--amber-p);border:1px solid #f1d58a;border-radius:3px;padding:1px 8px}
+.col:hover .slot{border-color:var(--amber)}
+.keyrow{display:flex;gap:18px;font-size:10px;color:var(--muted);margin-top:8px;padding-left:6px;align-items:center}
+.keyrow i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.prow{display:grid;grid-template-columns:106px 1fr 44px;align-items:center;gap:10px;font-size:12.5px;margin-top:26px}
+.prow .t{height:8px;background:#e6e9f0;border-radius:4px;overflow:hidden}
+.prow .t i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.prow b{text-align:right;font-weight:600}
+.focus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;min-height:76px;align-content:start}
+.fa{background:var(--amber-p);border:1px solid #f1d58a;border-radius:6px;padding:6px 10px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}
+.fa.bad{background:#fbe4e2;border-color:#eeb1ac}
+.fa em{margin-left:auto;font-style:normal;font-weight:700;font-size:11px}
+.fa.none{grid-column:1/3;background:#e8f4ea;border-color:#b6d9bd;color:#1f5a31}
+.tracked{border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-size:11px;color:var(--muted);display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tracked b{font-size:9.5px;letter-spacing:.12em;color:var(--blue);margin-right:4px}
+.tracked span{border:1px solid var(--line);border-radius:12px;padding:3px 9px;color:var(--ink);font-weight:500}
+
+/* 6 rollout */
+.s6 .rg{display:grid;grid-template-columns:172px 1fr 1fr 1fr;gap:12px;margin-top:12px}
+.s6 .phd{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--blue-l);padding-bottom:2px}
+.s6 .rl{display:flex;flex-direction:column;justify-content:center}
+.s6 .rl .hd{font-size:38px;line-height:1}
+.s6 .rl b{font-family:var(--head);font-size:14px;font-weight:500;margin-top:4px}
+.s6 .rl small{font-size:10.5px;color:#aeb9da;margin-top:3px}
+.ph-card{background:var(--navy2);border:1px solid #2a376e;border-radius:6px;padding:13px 16px;height:114px}
+.ph-card.on{background:var(--blue);border-color:var(--blue)}
+.ph-card h3{font-size:15.5px}
+.ph-card p{font-size:11.5px;line-height:1.4;color:#d5dcf2;margin-top:5px}
+.ph-card .pill-amber{margin-top:6px;padding:3px 8px;font-size:9px}
+.life{margin-top:14px;background:var(--navy2);border:1px solid #2a376e;border-radius:8px;height:180px;display:grid;grid-template-columns:200px 1fr;align-items:center;padding:0 24px}
+.life .lt b{font-family:var(--head);font-size:15px;font-weight:500;display:block}
+.life .lt small{font-size:10.5px;color:#aeb9da}
+.track{display:flex;position:relative}
+.track:before{content:"";position:absolute;left:8%;right:8%;top:19px;height:1px;background:#4a5791}
+.st{flex:1;text-align:center;position:relative}
+.st .n{width:38px;height:38px;margin:0 auto;border-radius:50%;background:#26326a;display:flex;align-items:center;justify-content:center;color:#c7d0ee}
+.st.gate .n{background:var(--amber);color:#3b2a00;border-radius:8px;transform:rotate(45deg)}
+.st.gate .n svg{transform:rotate(-45deg)}
+.st b{display:block;font-family:var(--head);font-size:13px;font-weight:500;margin-top:12px}
+.st.gate b{color:var(--amber)}
+.st small{display:block;font-size:10.5px;color:#aeb9da;margin-top:4px;line-height:1.35;padding:0 8px}
+
+
+/* 100-point additions */
+.s4 .flow{grid-template-columns:1.08fr 1.08fr 1fr}
+.s4 .pr{height:24px;font-size:11.5px}
+.s4 .pr b{font-size:13.5px;line-height:19px}
+.rr{display:grid;grid-template-columns:48px 48px 1fr 1fr;gap:8px;align-items:center;min-height:37px;border-top:1px solid #eef0f5;font-size:11.5px;line-height:1.25}
+.rr b{font-family:var(--head);font-size:17px;font-weight:500;text-align:center}
+.rr em{font-style:normal;font-weight:700;text-align:center;background:var(--blue-p);border-radius:4px;padding:3px 0}
+.rr.rh{border:0;min-height:30px;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.rr.rh b,.rr.rh em{font:inherit;background:none;letter-spacing:.08em}
+.s4 .sumbox{padding:9px 14px}
+.s4 .sumbox p{margin:0}
+.s4 .sumbox .f{font-size:21px;margin-top:2px}
+.b3{display:flex;gap:2px;height:38px;margin-top:26px;position:relative}
+.b3 div{flex-basis:0;min-width:0;color:#fff;font-size:10.5px;font-weight:700;padding:5px 5px;line-height:1.2;white-space:nowrap;border-radius:3px}
+.b3 small{display:block;font-size:9px;font-weight:500}
+.b3 .mk{position:absolute;top:-22px;transform:translateX(-50%);font:600 13px var(--head);font-style:normal}
+.b3 .mk:after{content:"";position:absolute;left:50%;top:17px;border:5px solid transparent;border-top:6px solid var(--ink);transform:translateX(-50%)}
+.subs{display:flex;gap:8px;margin-top:8px}
+.subs span{flex:1;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+.subs b{font-family:var(--head);font-size:13px;font-weight:500;color:var(--ink);letter-spacing:0}
+.s5 .gauge{width:236px;margin:0 auto 2px}
+.s5 .chartrow{gap:8px}
+.s5 .grp .bs{gap:6px}
+.col.nm .slot{border-color:var(--line);background:#f6f7fa}
+.col.nm .pl{background:#f6f7fa;border-color:var(--line)}
+.s5 .prow{margin-top:17px;grid-template-columns:106px 1fr 72px}
+.s5 .prow b{white-space:nowrap}
+.s5 .tracked{display:block;line-height:1.45}
+.story{background:var(--blue-p);border-left:4px solid var(--blue);border-radius:4px;padding:11px 16px;font-family:var(--head);font-size:15.5px;margin:14px 0 10px;display:flex;gap:18px;align-items:center}
+.story b{font:700 9.5px var(--body);letter-spacing:.12em;color:var(--blue);white-space:nowrap}
+.ar{display:grid;grid-template-columns:40px 214px 236px 1fr;gap:14px;align-items:center;min-height:41px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.35}
+.ar b{font-size:12.5px;font-weight:600}
+.ar b small{display:block;font-size:10px;font-weight:500;color:var(--muted)}
+.ar em{font-style:normal;font-family:var(--head);font-size:13px}
+.ar span:last-child{color:#3a4259}
+.ar.ah{min-height:24px;border:0;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.ar.ah b,.ar.ah em{font:inherit;letter-spacing:.1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+.lg{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lg .num{background:var(--blue);margin-top:1px}
+.lg b,.qa b{font-family:var(--head);font-size:14.5px;font-weight:500;display:block}
+.lg p,.qa p{font-size:12px;line-height:1.45;color:#3a4259;margin-top:3px}
+.qa{padding:10px 0 10px 14px;border-bottom:1px solid var(--line)}
+.spg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.sp{border:1px solid var(--line);border-radius:10px;padding:14px 16px;height:228px}
+.sph{display:flex;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.sph .num{background:var(--navy)}
+.sph b{font-family:var(--head);font-size:15px;font-weight:500}
+.sp ul{list-style:none;margin-top:8px}
+.sp li{font-size:12px;line-height:1.42;padding:4px 0 4px 14px;position:relative}
+.sp li:before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+
+/* 1-to-5 additions */
+.cr{font-style:normal;color:var(--blue);font-size:9px;margin-left:3px}
+.crkey{position:absolute;left:18px;bottom:14px;font-size:10.5px;color:var(--muted)}
+.flow .panel.nochev:after{display:none}
+.rr.r3{grid-template-columns:52px 1fr 1fr;min-height:40px;font-size:12px}
+.s4 .sumbox p{font-size:12px;color:#2b3350}
+.scorebox{background:var(--blue-p);border-radius:6px;padding:7px 14px;display:flex;align-items:center;gap:8px}
+.scorebox small{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-right:auto}
+.scorebox b{font-family:var(--head);font-size:30px;font-weight:500;line-height:1}
+.scorebox span{font-size:12px;color:var(--muted);white-space:nowrap}
+.scorebox em{position:absolute;right:32px;margin-top:38px;font-style:normal;font-size:9.5px;color:var(--muted)}
+.mprule{background:var(--amber-p);border:1px solid #f1d58a;border-radius:6px;padding:7px 12px;margin-top:10px;font-size:12px;line-height:1.35}
+.mprule small{display:block;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--amber-t);margin-bottom:3px}
+.s4 .b3{margin-top:28px}
+.wt{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.wt div{text-align:center}
+.wt b{font-family:var(--head);font-size:26px;font-weight:500;color:var(--blue);display:block;line-height:1}
+.wt small{font-size:10px;color:var(--muted);display:block}
+.wt em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.wt p{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11.5px;font-weight:600}
+.wt p span{display:flex;align-items:center;gap:6px}
+.wt p i{font-style:normal;min-width:30px;height:18px;font-size:10px}
+.sa .lg,.sa .qa{padding:8px 0}
+.sa .qa{padding-left:14px}
+
+.s4 .final{padding:10px 14px}
+.s4 .final p{margin-top:5px}
+
+/* rollout v2 */
+.stp{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:14px}
+.sc{background:var(--navy2);border:1px solid #2a376e;border-radius:6px;padding:12px 13px;height:150px;position:relative}
+.sc:not(:last-child):after{content:"›";position:absolute;right:-13px;top:52px;color:var(--blue-l);font-size:18px}
+.sc .num{background:var(--blue);width:22px;height:22px;font-size:11.5px}
+.sc h3{font-size:14.5px;margin-top:8px}
+.sc p{font-size:10.5px;line-height:1.38;color:#d5dcf2;margin-top:4px}
+.sc em{position:absolute;left:13px;bottom:10px;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--blue-l)}
+.rb{display:grid;grid-template-columns:1.62fr 1fr;gap:16px;margin-top:14px}
+.lp{background:var(--navy2);border:1px solid #2a376e;border-radius:8px;padding:14px 18px;height:326px}
+.lph b{font-family:var(--head);font-size:16px;font-weight:500;display:block}
+.lph small{font-size:10.5px;color:#aeb9da;display:block;margin-top:3px;line-height:1.35}
+.lr{display:grid;grid-template-columns:46px 1fr 150px 196px;gap:10px;align-items:center;height:42px;border-top:1px solid #2a376e;font-size:12px}
+.lr b{font-family:var(--head);font-size:17px;font-weight:500;color:var(--blue-l)}
+.lr span{font-weight:600}
+.lr small{font-size:11px;color:#d5dcf2}
+.lr em{font-style:normal;font-size:10px;font-weight:700;border-radius:4px;padding:4px 8px;text-align:center}
+.lr em.g{background:var(--amber);color:#3b2a00}
+.lr em.b{background:var(--blue);color:#fff}
+.lr.lh{height:26px;border:0;margin-top:8px;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:#8f9cc8}
+.lr.lh b,.lr.lh span,.lr.lh small,.lr.lh em{font:inherit;color:inherit;letter-spacing:.1em;text-align:left;padding:0;background:none}
+.rs{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;height:56px;border-top:1px solid #2a376e}
+.lph+.rs{margin-top:12px}
+.rs b{font-family:var(--head);font-size:30px;font-weight:500;line-height:1}
+.rs span{font-family:var(--head);font-size:13.5px;display:block}
+.rs small{font-size:10.5px;color:#aeb9da;display:block;margin-top:2px}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  body{background:#fff}
+  .deck{gap:0;padding:0}
+  .frame{width:1280px;height:720px;box-shadow:none;border-radius:0;page-break-after:always}
+  .slide{transform:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="citi" viewBox="16.5 28.32 56 32.36"><path fill="currentColor" d="M 16.549 50.274 C 16.549 44.5 21.276 40.004 27.439 40.004 C 31.003998 40.004 34.259 41.594 36.119 43.995995 L 33.445 46.67 C 32.008293 44.830296 29.811138 43.746075 27.477 43.725 C 23.796 43.725 20.85 46.477 20.85 50.275 C 20.85 54.111 23.795 56.862995 27.477 56.862995 C 29.89687 56.860165 32.176525 55.72718 33.64 53.8 L 36.275 56.397 C 34.493 58.916 31.082003 60.582 27.439 60.582 C 21.278 60.582 16.549 56.087006 16.549 50.273 M 39.762 40.702 L 43.986 40.702 L 43.986 59.886 L 39.762 59.886 Z M 51.853996 54.731 L 51.853996 44.267 L 47.242 44.267 L 47.242 40.702 L 52.047 40.702 L 52.047 36.594 L 56 34.656 L 56 40.702 L 62.279 40.702 L 62.279 44.267 L 56 44.267 L 56 54.034 C 56 55.971 57.085 56.824 59.14 56.824 C 60.208797 56.83078 61.266384 56.60596 62.24 56.165 L 62.24 59.808 C 61.02 60.343 59.697 60.608 58.363995 60.583 C 54.605 60.583 51.853996 58.529 51.853996 54.731 M 65.612 40.702 L 69.836 40.702 L 69.836 59.886 L 65.612 59.886 Z"/><path fill="#ff3c28" d="M 54.76 28.495 C 61.80072 28.477928 68.40875 31.890331 72.471 37.641 L 67.549 37.641 C 64.28618 34.01525 59.63771 31.944845 54.76 31.944845 C 49.88229 31.944845 45.233818 34.01525 41.971 37.641 L 37.05 37.641 C 41.11204 31.890621 47.719635 28.478254 54.76 28.495"/></symbol>
+</svg>
+
+<div class="deck">
+
+<!-- 1 TITLE -->
+<div class="frame"><section class="slide dark s1">
+  <div class="top">
+    <svg class="logo"><use href="#citi"/></svg>
+    <div class="meta"><span>Chief Architect Review</span><span>Dec 2026</span><span>Internal Use Only</span><span>v4</span></div>
+  </div>
+  <div class="main">
+    <div class="kicker">USCC: AI Engineering, Architecture, Tooling &amp; Transformation</div>
+    <h1>USCC AI Use Case Architecture Review</h1>
+    <p class="lede">Optimizing each USCC use case architecture for latency, cost and scalability.</p>
+    <div class="chips">
+      <div class="chip"><b>01</b>The objective</div>
+      <div class="chip"><b>02</b>The framework</div>
+      <div class="chip"><b>03</b>The scoring</div>
+      <div class="chip"><b>04</b>Worked example</div>
+      <div class="chip"><b>05</b>Rollout</div>
+      <div class="chip"><b>A</b>Appendix</div>
+    </div>
+  </div>
+  <div class="chart">
+    <div class="bars">
+      <div class="bar" style="height:66.6%"></div>
+      <div class="bar" style="height:100%"></div>
+      <div class="bar" style="height:33.3%"></div>
+      <div class="bar" style="height:66.6%"></div>
+      <div class="bar" style="height:66.6%"></div>
+    </div>
+    <div class="nums">
+      <div>2<small>Orchestration</small></div>
+      <div>3<small>Observability</small></div>
+      <div>1<small>Optimization</small></div>
+      <div>2<small>Economics</small></div>
+      <div>2<small>Experience</small></div>
+    </div>
+    <div class="cap">FIVE PILLARS · TEN PRINCIPLES</div>
+  </div>
+</section></div>
+
+<!-- 2 OBJECTIVE -->
+<div class="frame"><section class="slide s2">
+  <div class="kicker">01 · The objective</div>
+  <h2 class="title">The right architecture delivers better outcomes at a known cost, at scale</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div class="lab">EXPERIENCE · LATENCY</div>
+      <h3>Fast to a finished task</h3>
+      <p>Customers judge the outcome, not the model. Every retry, re-read of context and extra tool call adds time before a task is finished. Architecture decides how much of that time is needed.</p>
+      <div class="bottom">
+        <div class="tinylab">TIME TO A FINISHED TASK</div>
+        <div class="seg"><div class="a">1st try</div><div class="b">Retry</div><div class="b">Re-read</div><div class="b">Tool call</div></div>
+        <div class="tiny">Illustrative, not to scale</div>
+      </div>
+    </div>
+    <div class="card navy">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.600 0-4.300 1.200-4.300 3.100 0 4.400 9.300 2 9.300 6.600 0 2-1.900 3.300-4.800 3.300-2.400 0-4.200-.9-5-2.400"/></svg></div>
+      <div class="lab">ECONOMICS · COST</div>
+      <h3>The token bill is one of five cost layers</h3>
+      <p>The right measure is the full cost of one finished task, not the price per token.</p>
+      <div class="bottom layers">
+        <div>Runtime variable cost <span>the token bill</span></div>
+        <div>Shared platform cost</div>
+        <div>Use-case lifecycle cost</div>
+        <div>Human operations</div>
+        <div>Governance and compliance</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></div>
+      <div class="lab">SCALABILITY</div>
+      <h3>One yardstick across the portfolio</h3>
+      <p>Cost and runtime choices made one use case at a time are hard to reverse once volume arrives. A common review brings those choices forward.</p>
+      <div class="bottom">
+        <div class="big40">47</div>
+        <div style="font-size:13px;font-weight:600;margin-top:8px;line-height:1.35">USCC AI use cases: 8 in production, 38 in the pipeline, 1 retiring</div>
+        <div class="tiny">Inventory as of 01 Dec 2026</div>
+      </div>
+    </div>
+  </div>
+  <div class="goal"><b>THE GOAL</b>One score out of 100 for every USCC AI use case, so leadership can see where to scale and where to fix.</div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>2</span></div>
+</section></div>
+
+<!-- 3 FRAMEWORK: THE 3Os -->
+<div class="frame"><section class="slide s3">
+  <div class="kicker">02 · The framework</div>
+  <h2 class="title">Three operating capabilities drive Economics and Experience</h2>
+  <p class="sub">Ten principles: six rate the 3Os, four rate the outcomes they drive.</p>
+  <div class="grid">
+    <div>
+      <div class="colhd">THE 3Os · CAPABILITIES WE EVALUATE AND IMPROVE</div>
+
+      <div class="cap-card" style="border-left-color:var(--orch)">
+        <div>
+          <div class="nm"><div class="num" style="background:var(--orch)">1</div><h3>Orchestration</h3><span class="pts">2 PRINCIPLES</span></div>
+          <div class="q">Is each task executed through the right combination of code, models, context, tools, and controls?</div>
+        </div>
+        <div>
+          <span class="mp">MUST-PASS · P1 · P2</span>
+          <div class="d">Control how code, models, context, tools, and approvals work together.</div>
+          <div class="item"><span class="badge" style="background:var(--orch)">P1</span>Code decides facts</div>
+          <div class="item"><span class="badge" style="background:var(--orch)">P2</span>Controlled confirmation</div>
+        </div>
+      </div>
+
+      <div class="cap-card" style="border-left-color:var(--obs)">
+        <div>
+          <div class="nm"><div class="num" style="background:var(--obs)">2</div><h3>Observability</h3><span class="pts">3 PRINCIPLES</span></div>
+          <div class="q">Can we reconstruct every task, measure its outcome and cost, and detect when intervention is required?</div>
+        </div>
+        <div>
+          <span class="mp">MUST-PASS · P3 · P4 · P5</span>
+          <div class="d">Reconstruct tasks, attribute cost and outcomes, test changes, and detect production issues.</div>
+          <div class="item"><span class="badge" style="background:var(--obs)">P3</span>Every task traceable</div>
+          <div class="item"><span class="badge" style="background:var(--obs)">P4</span>Every release evaluated</div>
+          <div class="item"><span class="badge" style="background:var(--obs)">P5</span>Every signal owned</div>
+        </div>
+      </div>
+
+      <div class="cap-card" style="border-left-color:var(--opt);margin-bottom:0">
+        <div>
+          <div class="nm"><div class="num" style="background:var(--opt)">3</div><h3>Optimization</h3><span class="pts">1 PRINCIPLE</span></div>
+          <div class="q">Are we using production evidence to improve quality, completion, speed, and cost?</div>
+        </div>
+        <div>
+          <span class="mp">MUST-PASS · P6</span>
+          <div class="d">Use evaluation and production evidence to right-size the complete execution configuration.</div>
+          <div class="item"><span class="badge" style="background:var(--opt)">P6</span>Right model for the architecture</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">
+      <svg viewBox="0 0 124 400" preserveAspectRatio="none"><path d="M4 4 H74 L120 200 L74 396 H4 Z" fill="#eef1f7" stroke="#d5dbe8" stroke-width="1.5"/></svg>
+      <span>The 3Os influence both<br>outcome measures</span>
+    </div>
+
+    <div>
+      <div class="colhd">METRICS INFLUENCED</div>
+      <div class="out" style="border-color:var(--econ);background:#eaf0ff">
+        <span class="tag" style="background:var(--econ)">ECONOMICS</span><span class="ns">RATED AGAINST TARGETS</span>
+        <h3>What does a successfully completed task cost?</h3>
+        <div class="item"><span class="badge" style="background:var(--econ)">P7</span>Cost per successful task</div>
+        <div class="item"><span class="badge" style="background:var(--econ)">P8</span>Decide big things early</div>
+        <small>Measures runtime, platform, lifecycle, operations, and governance costs. P8 is a design practice, rated like the 3Os.</small>
+      </div>
+      <div class="out" style="border-color:var(--exp);background:#f6eaf9">
+        <span class="tag" style="background:var(--exp)">EXPERIENCE</span><span class="ns">RATED AGAINST TARGETS</span>
+        <h3>Did the task deliver the intended customer outcome?</h3>
+        <div class="item"><span class="badge" style="background:var(--exp)">P9</span>Successful completion</div>
+        <div class="item"><span class="badge" style="background:var(--exp)">P10</span>Fast, low-effort service</div>
+        <small>Measures completion, resolution, effort, latency, abandonment, escalation, and rework.</small>
+      </div>
+      <div class="bd"><b>BUSINESS DECISION</b><span>Act to improve Economics, Experience, or both</span></div>
+    </div>
+  </div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>3</span></div>
+</section></div>
+
+<!-- 4 SCORING -->
+<div class="frame"><section class="slide s4">
+  <div class="kicker">03 · The scoring</div>
+  <h2 class="title">One review, one score out of 100, one rating for every AI use case</h2>
+  <p class="sub">Two steps, shown here with the sample use case from the next slide.</p>
+  <div class="flow">
+    <div class="panel nochev">
+      <div class="sh"><div class="num">1</div><div><b>Rate each principle, 1 to 5</b><span>One question per principle, answered with evidence.</span></div></div>
+      <div class="pth"><span>THE 3Os · MUST-PASS CONTROLS</span><span>SAMPLE RATING</span></div>
+      <div class="pr"><span class="badge" style="background:var(--orch)">P1</span><span class="pn">Code decides facts <i class=cr>◆</i></span><small>Orchestration</small><b>4</b></div><div class="pr"><span class="badge" style="background:var(--orch)">P2</span><span class="pn">Controlled confirmation <i class=cr>◆</i></span><small>Orchestration</small><b>3</b></div><div class="pr"><span class="badge" style="background:var(--obs)">P3</span><span class="pn">Every task traceable <i class=cr>◆</i></span><small>Observability</small><b>3</b></div><div class="pr"><span class="badge" style="background:var(--obs)">P4</span><span class="pn">Every release evaluated</span><small>Observability</small><b>4</b></div><div class="pr"><span class="badge" style="background:var(--obs)">P5</span><span class="pn">Every signal owned</span><small>Observability</small><b>3</b></div><div class="pr"><span class="badge" style="background:var(--opt)">P6</span><span class="pn">Right model for the architecture</span><small>Optimization</small><b>4</b></div>
+      <div class="pth" style="margin-top:10px"><span>THE OUTCOMES THEY DRIVE</span><span></span></div>
+      <div class="pr"><span class="badge" style="background:var(--econ)">P7</span><span class="pn">Cost per successful task <i class=cr>◆</i></span><small>Economics</small><b>3</b></div><div class="pr"><span class="badge" style="background:var(--econ)">P8</span><span class="pn">Decide big things early</span><small>Economics</small><b>4</b></div><div class="pr"><span class="badge" style="background:var(--exp)">P9</span><span class="pn">Successful completion <i class=cr>◆</i></span><small>Experience</small><b>4</b></div><div class="pr"><span class="badge" style="background:var(--exp)">P10</span><span class="pn">Fast, low-effort service</span><small>Experience</small><b>4</b></div>
+      <div class="crkey"><i class="cr">◆</i> Critical principle: carries more weight in the score</div>
+    </div>
+    <div class="panel">
+      <div class="sh"><div><b>What each rating means</b><span>Practices are rated on maturity. Results are rated against an agreed target.</span></div></div>
+      <div class="rr r3 rh"><b>RATING</b><span>P1 TO P6, P8<br>PRACTICES</span><span>P7, P9, P10<br>RESULTS</span></div>
+      <div class="rr r3"><b>1</b><span>Absent</span><span>Not measured</span></div><div class="rr r3"><b>2</b><span>Ad hoc</span><span>Measured, no target</span></div><div class="rr r3"><b>3</b><span>Defined</span><span>Measured against a target</span></div><div class="rr r3"><b>4</b><span>Enforced in code</span><span>Meeting the target</span></div><div class="rr r3"><b>5</b><span>Proven and reusable</span><span>Beating the target, sustained</span></div>
+      <div class="sumbox"><p>A 5 earns a principle's full weight. A 1 earns nothing.</p></div>
+    </div>
+    <div class="panel">
+      <div class="sh"><div class="num">2</div><div><b>Read the score and rating</b><span>Principles are weighted. The five marked ◆ count more.</span></div></div>
+      <div class="scorebox"><small>SAMPLE SCORE<br>WEIGHTS IN APPENDIX A2</small><b>64</b><span>of 100</span></div>
+      <div class="b3"><i class="mk" style="left:64%">64</i>
+        <div style="flex:60 1 0;background:var(--red)">Red<small>0 to 59</small></div>
+        <div style="flex:25 1 0;background:var(--amber);color:#3b2a00">Amber<small>60 to 84</small></div>
+        <div style="flex:15 1 0;background:var(--green)">Green<small>85 to 100</small></div>
+      </div>
+      <div class="mprule"><small>MUST-PASS RULE · P1 TO P6</small>If any must-pass control is rated 1, the score is <b>0</b> and the rating is <b>Red</b>.</div>
+      <div class="final"><small>SAMPLE RATING</small><div><span class="ratepill" style="background:var(--amber);color:#3b2a00">AMBER</span><b>64 of 100</b></div><p>64 is in the Amber band. No must-pass control is rated 1.</p></div>
+    </div>
+  </div>
+  <div class="note"><b>An architecture review, not an audit.</b> Solution architects and product managers run it at design, before go-live and at least every year. It does not replace MRM, Fair Lending or any 3LOD activity.</div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>4</span></div>
+</section></div>
+
+<!-- 5 WORKED EXAMPLE -->
+<div class="frame"><section class="slide s5">
+  <div class="kicker">04 · A worked example</div>
+  <h2 class="title" id="wxTitle">A worked example scores 64 of 100 and rates Amber, with four gaps to close</h2>
+  <p class="sub">Illustrative figures. Click a bar to change its rating, or pick a scenario, to see the score move.</p>
+  <div class="g">
+    <div class="panel">
+      <svg class="gauge" viewBox="0 0 300 152" id="gauge"></svg>
+      <div class="ratebox"><span class="ratepill" id="ratePill">AMBER</span><div><b id="rateMsg">Some gaps to close</b><span id="capMsg">No must-pass limit applies.</span></div></div>
+      <div class="subs"><span>LOWEST CONTROL <b id="subCap">3</b></span><span>MUST-PASS <b id="subOut">Passed</b></span></div>
+    </div>
+    <div class="panel">
+      <div class="ph">RATING BY PRINCIPLE, 1 TO 5</div>
+      <div class="scen" id="scen"></div>
+      <div class="chartrow" id="chart"></div>
+      <div class="keyrow"><span><i style="background:var(--amber-p);border:1px solid #f1d58a"></i>Must-pass control (P1 to P6)</span><span><i style="background:var(--red)"></i>Must-pass control rated 1 (fails)</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph">AVERAGE RATING BY PILLAR</div>
+      <div id="prows"></div>
+    </div>
+    <div class="panel">
+      <div class="ph">FOCUS AREAS · PRINCIPLES RATED BELOW 4</div>
+      <div class="focus" id="focus"></div>
+      <div class="tracked">Critical principles (◆) carry more weight, so closing those gaps moves the score most. A must-pass control rated 1 sets the score to 0.</div>
+    </div>
+  </div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>5</span></div>
+</section></div>
+
+<!-- 6 ROLLOUT -->
+<div class="frame"><section class="slide dark s6">
+  <div class="kicker">05 · Rollout</div>
+  <h2 class="title">Every use case follows the same six steps, starting with Luna</h2>
+  <p class="sub">Steps are shown in order, without dates. Inventory as of 01 Dec 2026: 47 use cases.</p>
+  <div class="stp"><div class="sc"><div class="num">1</div><h3>Intake</h3><p>Confirm the sponsor, architect and lifecycle phase. The phase sets the review type.</p><em>OUTPUT · REVIEW TYPE</em></div><div class="sc"><div class="num">2</div><h3>Evidence</h3><p>The team supplies evidence for each principle: design, traces, test results, cost and outcome data.</p><em>OUTPUT · EVIDENCE PACK</em></div><div class="sc"><div class="num">3</div><h3>Review</h3><p>Reviewers rate each of the ten principles 1 to 5 against the evidence.</p><em>OUTPUT · TEN RATINGS</em></div><div class="sc"><div class="num">4</div><h3>Score and rate</h3><p>Ratings roll up to a score out of 100. The must-pass check is applied.</p><em>OUTPUT · SCORE, RATING</em></div><div class="sc"><div class="num">5</div><h3>Readout</h3><p>Findings and focus areas go to the sponsor, with an owner for each gap.</p><em>OUTPUT · ACTION PLAN</em></div><div class="sc"><div class="num">6</div><h3>Re-score</h3><p>Gaps are closed and the use case is re-scored at its next gate, then each year.</p><em>OUTPUT · UPDATED SCORE</em></div></div>
+  <div class="rb">
+    <div class="lp">
+      <div class="lph"><b>Luna goes first</b><small>Five use cases, covering every lifecycle stage. The first review uses two reviewers to calibrate the method.</small></div>
+      <div class="lr lh"><b>ORDER</b><span>USE CASE</span><small>LIFECYCLE PHASE</small><em>REVIEW TYPE</em></div>
+      <div class="lr"><b>1</b><span>Luna Customer Servicing Copilot</span><small>In production</small><em class="b">Baseline review · calibration</em></div><div class="lr"><b>2</b><span>Luna IVR Generative Response</span><small>Approved for production</small><em class="g">Go-live review</em></div><div class="lr"><b>3</b><span>Luna Kore.ai</span><small>Approved for development</small><em class="g">Design review</em></div><div class="lr"><b>4</b><span>Luna Telephony IVR Platform</span><small>Approved for development</small><em class="g">Design review</em></div><div class="lr"><b>5</b><span>Luna 360 Unified Agent Servicing Platform</span><small>Draft</small><em class="g">Design review at Permit to Design</em></div>
+    </div>
+    <div class="lp">
+      <div class="lph"><b>Then the rest of the 47</b><small>Luna's four approved or live use cases, plus the 9 and 7 here, make the 20 approved or live.</small></div>
+      <div class="rs"><b>9</b><div><span>In build or pre-launch</span><small>Design or go-live review, batched by program</small></div></div><div class="rs"><b>7</b><div><span>In production</span><small>Baseline review, then annual</small></div></div><div class="rs"><b>26</b><div><span>In the pipeline</span><small>Reviewed at the next approval gate (includes Luna 360)</small></div></div><div class="rs"><b>1</b><div><span>Awaiting retirement</span><small>Excluded</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>6</span></div>
+</section></div>
+
+<!-- A1 PRINCIPLES -->
+<div class="frame"><section class="slide sa">
+  <div class="kicker">Appendix · A1</div>
+  <h2 class="title">The ten principles, one line each</h2>
+  <div class="story"><b>IN ONE SENTENCE</b>Control the work, see the work and right-size the work, and tasks finish correctly, quickly and at a known cost.</div>
+  <div class="ar ah"><span></span><b>PRINCIPLE</b><em>SHORT RULE</em><span>THE QUESTION THE REVIEW ASKS</span></div>
+  <div class="ar"><span class="badge" style="background:var(--orch)">P1</span><b>Code decides facts<small>Orchestration</small></b><em>Code decides, models interpret</em><span>Does deterministic code enforce business facts, rules, permissions and limits, while models only interpret unstructured context?</span></div><div class="ar"><span class="badge" style="background:var(--orch)">P2</span><b>Controlled confirmation<small>Orchestration</small></b><em>Confirm before you commit</em><span>Do consequential operations (writes, payments, transfers) require explicit validation and commit in the authoritative system of record?</span></div><div class="ar"><span class="badge" style="background:var(--obs)">P3</span><b>Every task traceable<small>Observability</small></b><em>Trace every task</em><span>Can every execution be reconstructed end to end with a unique task ID linking input, context, prompt, tool calls, output and cost?</span></div><div class="ar"><span class="badge" style="background:var(--obs)">P4</span><b>Every release evaluated<small>Observability</small></b><em>Test every release</em><span>Is every release (prompts, models, tools, code) evaluated against benchmark suites in CI/CD before deployment?</span></div><div class="ar"><span class="badge" style="background:var(--obs)">P5</span><b>Every signal owned<small>Observability</small></b><em>Give every alert an owner</em><span>Is every production telemetry signal, drift alert, quality metric and error budget assigned to an active operational owner?</span></div><div class="ar"><span class="badge" style="background:var(--opt)">P6</span><b>Right model for the architecture<small>Optimization</small></b><em>Use the simplest tier that works</em><span>Is the workload executed on the simplest, most cost-effective tier justified by production evidence (rules, classifier, SLM, LLM)?</span></div><div class="ar"><span class="badge" style="background:var(--econ)">P7</span><b>Cost per successful task<small>Economics</small></b><em>Know what a finished task costs</em><span>What does one successfully completed task cost across runtime, platform, lifecycle, human operations and governance?</span></div><div class="ar"><span class="badge" style="background:var(--econ)">P8</span><b>Decide big things early<small>Economics</small></b><em>Lock the big choices before volume</em><span>Are runtime, model sizing, deployment patterns and trade-offs locked up front, before production volume makes changes prohibitive?</span></div><div class="ar"><span class="badge" style="background:var(--exp)">P9</span><b>Successful completion<small>Experience</small></b><em>Finish the task right, first time</em><span>Did the task deliver the intended customer outcome, first-time resolution and an accurate business result?</span></div><div class="ar"><span class="badge" style="background:var(--exp)">P10</span><b>Fast, low-effort service<small>Experience</small></b><em>Be fast and low-effort</em><span>Is the interaction fast, low-latency and low-effort, avoiding unnecessary retries, friction and escalations?</span></div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>7</span></div>
+</section></div>
+
+<!-- A2 LOGIC -->
+<div class="frame"><section class="slide sa">
+  <div class="kicker">Appendix · A2</div>
+  <h2 class="title">How the score works, in plain words</h2>
+  <div class="two">
+    <div><div class="colhd" style="text-align:left;padding-left:14px">THE LOGIC IN FIVE STATEMENTS</div><div class="lg"><div class="num">1</div><div><b>Rate each of the ten principles 1 to 5</b><p>Practices are rated on maturity, from absent to proven and reusable. Results are rated against an agreed target.</p></div></div><div class="lg"><div class="num">2</div><div><b>Principles are weighted</b><p>Five critical principles carry 12 points each. The other five carry 8 each. Together they make 100.</p></div></div><div class="lg"><div class="num">3</div><div><b>A rating earns a share of the weight</b><p>A 5 earns the full weight and a 1 earns nothing. Each step in between earns a quarter of the weight.</p></div></div><div class="lg"><div class="num">4</div><div><b>The score sets the band</b><p>Green is 85 to 100, Amber is 60 to 84, Red is 0 to 59.</p></div></div><div class="lg"><div class="num">5</div><div><b>A failed must-pass check scores zero</b><p>If any of P1 to P6 is rated 1, the score is 0 and the rating is Red, whatever the other ratings are.</p></div></div></div>
+    <div><div class="colhd" style="text-align:left;padding-left:14px">THE WEIGHTS · PROPOSED, FOR APPROVAL</div>
+      <div class="wt"><div><b>12</b><small>points each</small><em>CRITICAL</em></div><p><span><i class="badge" style="background:var(--orch)">P1</i>Code decides facts</span><span><i class="badge" style="background:var(--orch)">P2</i>Controlled confirmation</span><span><i class="badge" style="background:var(--obs)">P3</i>Every task traceable</span><span><i class="badge" style="background:var(--econ)">P7</i>Cost per successful task</span><span><i class="badge" style="background:var(--exp)">P9</i>Successful completion</span></p></div>
+      <div class="wt"><div><b>8</b><small>points each</small><em>STANDARD</em></div><p><span><i class="badge" style="background:var(--obs)">P4</i>Every release evaluated</span><span><i class="badge" style="background:var(--obs)">P5</i>Every signal owned</span><span><i class="badge" style="background:var(--opt)">P6</i>Right model for the architecture</span><span><i class="badge" style="background:var(--econ)">P8</i>Decide big things early</span><span><i class="badge" style="background:var(--exp)">P10</i>Fast, low-effort service</span></p></div>
+      <div class="colhd" style="text-align:left;padding-left:14px;margin-top:14px">QUESTIONS LEADERSHIP WILL ASK</div><div class="qa"><b>Why can a strong use case score zero?</b><p>A missing control is not offset by strength elsewhere. A use case with no release testing or no traceability is not ready for more volume.</p></div><div class="qa"><b>Why do five principles weigh more?</b><p>They decide whether a task is correct, safe and traceable, whether it worked, and what it cost. The other five improve those results.</p></div><div class="qa"><b>How is a use case scored before launch?</b><p>Results (P7, P9, P10) cannot be measured before go-live. The score is the share of the weight that can be rated, on the same bands.</p></div></div>
+  </div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>8</span></div>
+</section></div>
+
+<!-- A3 SPEAKING POINTS -->
+<div class="frame"><section class="slide sa">
+  <div class="kicker">Appendix · A3</div>
+  <h2 class="title">Speaking points, slide by slide</h2>
+  <p class="sub">Three points per slide. Each is one sentence to say out loud.</p>
+  <div class="spg"><div class="sp"><div class="sph"><span class="num">1</span><b>Title</b></div><ul><li>We have 47 AI use cases and no common way to say which are ready to scale.</li><li>This review gives each one a score out of 100 and a Green, Amber or Red rating.</li><li>Today: the method, one worked example and the rollout.</li></ul></div><div class="sp"><div class="sph"><span class="num">2</span><b>The objective</b></div><ul><li>Two questions matter: did the customer get the outcome, and what did the finished task cost?</li><li>The token bill is one of five cost layers. We measure the full cost of a finished task.</li><li>Only 8 of 47 are live. Architecture choices are cheapest to fix before volume arrives.</li></ul></div><div class="sp"><div class="sph"><span class="num">3</span><b>The framework</b></div><ul><li>Three capabilities we control: orchestration, observability, optimization.</li><li>Two outcomes they drive: economics and experience.</li><li>Ten principles, numbered in that order: P1 to P6 are causes, P7 to P10 are results.</li></ul></div><div class="sp"><div class="sph"><span class="num">4</span><b>The scoring</b></div><ul><li>Rate each principle 1 to 5. The ratings roll up to one score out of 100.</li><li>Principles are weighted: five critical ones count more. The weights are in the appendix.</li><li>One hard rule: a missing must-pass control scores zero.</li></ul></div><div class="sp"><div class="sph"><span class="num">5</span><b>Worked example</b></div><ul><li>64 is Amber. No control is missing, but four principles are rated 3.</li><li>Those four are the action list. The critical ones move the score most.</li><li>The two scenarios show one missing control taking a strong use case to zero.</li></ul></div><div class="sp"><div class="sph"><span class="num">6</span><b>Rollout</b></div><ul><li>Every use case follows the same six steps, from intake to re-score.</li><li>Luna goes first: five use cases across every lifecycle stage, starting with the live Copilot as calibration.</li><li>Then 9 in build or pre-launch and 7 in production. The 26 in the pipeline are reviewed at their next gate.</li></ul></div></div>
+  <div class="foot"><svg class="logo"><use href="#citi"/></svg><span>INTERNAL USE ONLY · V4</span><span>9</span></div>
+</section></div>
+
+</div>
+
+<script>
+// Fit slides to the window
+function fit(){
+  var s=Math.min((innerWidth-32)/1280,(innerHeight-32)/720);
+  document.documentElement.style.setProperty('--s',Math.max(.25,s));
+}
+addEventListener('resize',fit);fit();
+
+// Worked example (slide 5)
+var ITEMS=[
+  {id:'P1',name:'Code decides facts',cap:0,mp:true,w:12},
+  {id:'P2',name:'Controlled confirmation',cap:0,mp:true,w:12},
+  {id:'P3',name:'Every task traceable',cap:1,mp:true,w:12},
+  {id:'P4',name:'Every release evaluated',cap:1,mp:true,w:8},
+  {id:'P5',name:'Every signal owned',cap:1,mp:true,w:8},
+  {id:'P6',name:'Right model for the architecture',cap:2,mp:true,w:8},
+  {id:'P7',name:'Cost per successful task',cap:3,mp:false,w:12},
+  {id:'P8',name:'Decide big things early',cap:3,mp:false,w:8},
+  {id:'P9',name:'Successful completion',cap:4,mp:false,w:12},
+  {id:'P10',name:'Fast, low-effort service',cap:4,mp:false,w:8}
+];
+var CAPS=[
+  {name:'Orchestration',color:'#b33a00'},{name:'Observability',color:'#17474b'},{name:'Optimization',color:'#3a923f'},
+  {name:'Economics',color:'#2457e6'},{name:'Experience',color:'#8e2fa8'}
+];
+var SCEN=[
+  {name:'Sample',scores:[4,3,3,4,3,4,3,4,4,4]},
+  {name:'Strong, but spend untraced',scores:[5,5,1,5,5,5,4,5,5,5]},
+  {name:'Strong, but no release tests',scores:[5,5,5,1,5,5,5,5,5,5]}
+];
+var RATE={
+  green:{label:'GREEN',color:'#2e7d46',msg:'Well aligned',word:'Green'},
+  amber:{label:'AMBER',color:'#f5b429',msg:'Some gaps to close',word:'Amber',dark:true},
+  red:{label:'RED',color:'#b3261e',msg:'Significant gaps to close',word:'Red'}
+};
+var WORDS=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+var scores=SCEN[0].scores.slice(), active=0;
+var $=function(id){return document.getElementById(id)};
+
+function pt(f,r){var a=Math.PI*(1-f);return [(150+r*Math.cos(a)).toFixed(1),(140-r*Math.sin(a)).toFixed(1)]}
+function arc(f0,f1,r,color,w,op){
+  var a=pt(f0,r),b=pt(f1,r);
+  return '<path d="M'+a[0]+' '+a[1]+' A'+r+' '+r+' 0 0 1 '+b[0]+' '+b[1]+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" opacity="'+(op||1)+'"/>';
+}
+function render(){
+  // each principle earns its weight x (rating - 1) / 4; weights sum to 100
+  var raw=ITEMS.reduce(function(a,it,i){return a+it.w*(scores[i]-1)/4},0);
+  var fails=ITEMS.filter(function(it,i){return it.mp&&scores[i]===1});
+  var total=fails.length?0:raw;
+  var rating=total>=85?'green':total>=60?'amber':'red';
+  var R=RATE[rating];
+  var ids=fails.map(function(x){return x.id}).join(', ');
+  var capMsg=fails.length?(ids+' rated 1: a failed must-pass check sets the score to 0. Without it: '+raw+'.'):'All must-pass controls pass.';
+  var gaps=ITEMS.map(function(it,i){return {it:it,s:scores[i]}}).filter(function(x){return x.s<4})
+               .sort(function(a,b){return a.s-b.s||b.it.w-a.it.w});
+
+  $('wxTitle').textContent='A worked example scores '+total+' of 100 and rates '+R.word+', with '+
+    WORDS[gaps.length]+' gap'+(gaps.length===1?'':'s')+' to close';
+
+  var f=total/100, k=pt(f,112);
+  $('gauge').innerHTML=
+    arc(0,.594,112,'#b3261e',13,.22)+arc(.606,.844,112,'#f5b429',13,.3)+arc(.856,1,112,'#2e7d46',13,.28)+
+    (total>0?arc(0,f,112,R.color,13):'')+
+    '<circle cx="'+k[0]+'" cy="'+k[1]+'" r="8" fill="#fff" stroke="'+R.color+'" stroke-width="3"/>'+
+    '<text x="150" y="122" text-anchor="middle" font-family="Lexend,Segoe UI,sans-serif" font-size="54" font-weight="500" fill="#0c1433">'+total+'</text>'+
+    '<text x="150" y="143" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#5b647a">of 100 points</text>';
+  var p=$('ratePill');p.textContent=R.label;p.style.background=R.color;p.style.color=R.dark?'#3b2a00':'#fff';
+  $('rateMsg').textContent=fails.length?'Must-pass check failed':R.msg;$('capMsg').textContent=capMsg;
+  $('subCap').textContent=Math.min.apply(null,scores.slice(0,6));
+  $('subOut').textContent=fails.length?'Failed':'Passed';
+
+  $('scen').innerHTML=SCEN.map(function(s,i){return '<button class="'+(i===active?'on':'')+'" data-i="'+i+'">'+s.name+'</button>'}).join('');
+
+  $('chart').innerHTML=CAPS.map(function(c,ci){
+    var n=0,cols=ITEMS.map(function(it,i){
+      if(it.cap!==ci)return '';
+      n++;var s=scores[i],col=(it.mp&&s===1)?'#b3261e':c.color;
+      return '<div class="col'+(it.mp?'':' nm')+'" data-i="'+i+'" title="Click to change the rating"><div class="v">'+s+'</div><div class="slot"><div class="fill" style="height:'+(s*20)+'%;background:'+col+'"></div></div><div class="pl">'+it.id+(it.w>8?' ◆':'')+'</div></div>';
+    }).join('');
+    return '<div class="grp" style="flex:'+n+'"><div class="bs">'+cols+'</div><div class="gl" style="border-color:'+c.color+';color:'+c.color+'">'+c.name.toUpperCase()+'</div></div>';
+  }).join('');
+
+  $('prows').innerHTML=CAPS.map(function(c,ci){
+    var v=[];ITEMS.forEach(function(it,i){if(it.cap===ci)v.push(scores[i])});
+    var avg=v.reduce(function(a,b){return a+b},0)/v.length;
+    return '<div class="prow"><span>'+c.name+'</span><div class="t"><i style="width:'+(avg/5*100)+'%;background:'+c.color+'"></i></div><b>'+avg.toFixed(1)+' / 5</b></div>';
+  }).join('');
+
+  var shown=gaps.slice(0,4), more=gaps.length-shown.length;
+  $('focus').innerHTML=gaps.length?shown.map(function(g){
+    return '<div class="fa'+((g.it.mp&&g.s===1)?' bad':'')+'"><span class="badge" style="background:'+CAPS[g.it.cap].color+'">'+g.it.id+'</span>'+g.it.name+(g.it.w>8?' <i class="cr">◆</i>':'')+'<em>'+g.s+' / 5</em></div>';
+  }).join('')+(more>0?'<div class="fa none" style="background:#f6f7fa;border-color:#dfe3ec;color:#5b647a">+ '+more+' more below 4</div>':'')
+  :'<div class="fa none">No focus areas: every principle is rated 4 or above.</div>';
+}
+$('scen').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  active=+b.dataset.i;scores=SCEN[active].scores.slice();render();
+});
+$('chart').addEventListener('click',function(e){
+  var c=e.target.closest('.col');if(!c)return;
+  var i=+c.dataset.i;scores[i]=scores[i]%5+1;active=-1;render();
+});
+render();
+</script>
+</body>
+</html>
